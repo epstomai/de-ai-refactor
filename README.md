@@ -1,24 +1,24 @@
 # De-AI Refactor
 
-> Agent skill for auditing and refactoring AI-generated desktop apps, CLIs, and docs: remove "AI flavor", strip defensive UX friction, and harden startup and packaging.
+> Agent skill for auditing and refactoring AI-generated software (Web apps, desktop GUIs, CLIs, APIs, and documentation): remove "AI flavor", strip defensive UX friction, simplify overengineered abstractions, and polish runtime delivery.
 
-把“能跑但像 AI 写的实验室原型”改造成**人能看懂、符合直觉、真安全而不添乱**的工具软件。
+把“能跑但充满 AI 腔调、防御性卡控和套娃结构”的原型，改造成**人类一眼能懂、操作符合直觉、真安全而不添乱**的产品。
 
 ## 解决什么问题
 
-- **黑话与说教小字泛滥**：把“暗态 / 证据链 / 闭环推演”等术语翻成直白的动作与对象，去掉满屏免责小字与模板化文档标题。
-- **演示页喧宾夺主**：砍掉无实操意义的模拟页、负例展示按钮和首屏重复按钮，改用「干净落地页 → 线性编号工作流」。
-- **过度防御与反直觉交互**：解除虚假离线隔离，改成先校验新输入再替换旧结果、危险操作先确认且可回滚、支持智能拖拽路由，以及容忍真实仪器的零漂与脏 CSV。
-- **桌面冷启动慢与打包踩坑**：重型库与页面懒加载，Windows 无控制台弹窗（`.pyw` + `FreeConsole` + `PE Subsystem == 2`），`onedir` 打包与隐式依赖显式兜底。
+- **黑话、免责小字与模板化文档**：去掉晦涩术语、满屏说教小字和“方法论直接当标题”的 README，换成“动作 + 对象”的人话表达。
+- **演示噪音与杂乱入口**：砍掉无实操意义的模拟页、负例展示和重复按钮，改为「干净入口页 → 有序线性工作流」。
+- **过度防御与套娃抽象**：保留安全/权限/完整性真底线，删掉单实现套娃抽象与假防御摩擦（先校验再替换、切换确认可回滚、宽容脏输入、智能路由与记忆目录）。
+- **冷启动与交付体验**：按栈优化（Web 首屏懒加载、桌面无控制台黑框与目录直启、CLI 合理默认与明确报错），并用闭环测试与实渲染验真。
 
-## 工作流程（6 阶段）
+## 6 阶段重构流程
 
-1. **Phase 0（先分清真底线与假防御）**：保留硬件安全联锁、CRC/双读校验、数学约束与协议标识符；把纯增加操作摩擦的限制列为清理对象。
-2. **Phase 1（精简落地页与工作流）**：入口页只留核心入口，工作区按操作顺序线性编号，自定义绘图与数据共用坐标变换。
-3. **Phase 2（去 AI 味文案与自解释 UI）**：动词+对象命名，状态如实反映连接模式，文档按读者路径自然分段。
-4. **Phase 3（消除过度防御与卡控）**：自动识别唯一设备、先校验后替换、记忆目录、智能拖拽、容错脏 CSV 与空筛选自动回退。
-5. **Phase 4（冷启动与打包收口）**：按需导入、零控制台启动、`onedir` 目录模式与隐藏依赖补全。
-6. **Phase 5（闭环验证）**：离线自检、端到端实测、视觉截图巡检、实体可执行包同步冷热启动实测。
+1. **Phase 0（先分清真底线与假防御）**：保留安全边界、完整性校验与外部协议契约，标出纯添乱的摩擦与套娃抽象。
+2. **Phase 1（精简界面与主流程）**：删除展示型噪音与重复控件，分离入口页与线性工作流，保证数据与视觉严格对齐。
+3. **Phase 2（去 AI 味文案与自解释 UI/文档）**：人话命名、状态如实展示、减少小字壁垒、自然组织 README。
+4. **Phase 3（消除过度防御与代码摩擦）**：直连/少中转、先校验后替换、保护性回滚、智能路由、宽容真实脏输入、扁平化单实现抽象。
+5. **Phase 4（运行时与交付打磨）**：重库与页面按需加载，针对 Web / 桌面 / CLI 做对应发布形态优化。
+6. **Phase 5（闭环验证）**：真底线测试 + 脏输入容错 + 真实 UI 视觉巡检 + 实体构建产物实测。
 
 详细对照表见 [references/audit-checklist.md](references/audit-checklist.md)。
 
@@ -26,9 +26,9 @@
 
 ```text
 de-ai-refactor/
-├── SKILL.md                      # 6 阶段执行指南
+├── SKILL.md                      # 通用 6 阶段重构指南
 ├── references/
-│   └── audit-checklist.md        # 文案 / UI / 防御摩擦 / 打包反模式对照表与命令模板
+│   └── audit-checklist.md        # 文案 / UI / 交互防御 / 代码结构 / 平台交付排查清单
 ├── README.md
 └── LICENSE
 ```
@@ -43,18 +43,18 @@ npx skills add epstomai/de-ai-refactor
 
 ### 方式二：手动克隆到全局 Skills 目录
 
-Antigravity 全局目录（Windows / macOS / Linux）：
+Antigravity 全局目录：
 
 ```bash
 git clone https://github.com/epstomai/de-ai-refactor.git ~/.gemini/config/skills/de-ai-refactor
 ```
 
-或 Claude Code / 通用 `.agents` 目录：
+通用 `.agents` / Claude Code 目录：
 
 ```bash
 git clone https://github.com/epstomai/de-ai-refactor.git ~/.agents/skills/de-ai-refactor
 ```
 
-安装后在对话中直接要求 Agent：
+安装后在任意技术栈项目中直接提出需求即可触发：
 
-> 按 `de-ai-refactor` 审查并重构这个项目：去掉 AI 味与过度防御，把工作流和交互改直观，并验证打包。
+> 按 `de-ai-refactor` 全面审查并重构这个项目：去掉 AI 味、过度工程和反直觉限制，梳理好主流程并完成验证。
